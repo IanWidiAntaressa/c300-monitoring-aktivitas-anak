@@ -231,3 +231,23 @@ table{font-size:14px}
 .hero .bignum{font-size:clamp(36px,4vw,48px);white-space:nowrap}
 #riwayat .card-h{flex-wrap:wrap}
 @media (max-width:600px){.ctrl-group .lb{flex-basis:100%}}
+
+/* ===== Area monitor (kamera + keterangan) untuk presentasi ===== */
+.monitor{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:var(--gap);align-items:stretch}
+.monitor .stage{aspect-ratio:auto;width:100%;min-width:0;min-height:440px}
+.monitor .side-info{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.monitor .side-info .hero{flex:1}
+.monitor .bignum{font-size:clamp(40px,4.4vw,56px)}
+.live{position:absolute;top:var(--s4);left:var(--s4);display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(20,18,15,.62);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;backdrop-filter:blur(8px)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#ef4444;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.legend ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.legend li{display:flex;align-items:center;gap:var(--s3);font-size:14px}
+.legend li span:nth-child(2){flex:1;color:var(--mute)}
+.legend li b{font-variant-numeric:tabular-nums;font-size:16px}
+.legend .box{width:18px;height:14px;border:3px solid;border-radius:3px;flex:none}
+.divider{display:flex;align-items:center;gap:var(--s3);margin:var(--s7) 0 var(--gap);color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.monitor:fullscreen{background:var(--bg);padding:clamp(16px,2.5vw,32px);grid-template-columns:minmax(0,2.6fr) minmax(300px,1fr);align-content:center}
+.monitor:fullscreen .stage{aspect-ratio:auto;height:calc(100vh - 2*clamp(16px,2.5vw,32px))}
+@media (max-width:1000px){.monitor{grid-template-columns:1fr}.monitor .stage{aspect-ratio:16/9;min-height:0}}

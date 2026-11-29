@@ -4,3 +4,4 @@ opencv-python-headless
 ultralytics
 numpy
 python-multipart
+firebase-admin

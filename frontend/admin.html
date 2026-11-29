@@ -20,6 +20,7 @@
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
  <symbol id="i-auto" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
@@ -43,6 +44,7 @@
    <a href="#statistik"><svg class="ic"><use href="#i-bars"/></svg>Statistik</a>
    <a href="#grafik"><svg class="ic"><use href="#i-line"/></svg>Grafik</a>
    <a href="#riwayat"><svg class="ic"><use href="#i-clock"/></svg>Riwayat</a>
+   <a href="/"><svg class="ic"><use href="#i-eye"/></svg>Tampilan Guest</a>
   </nav>
   <div class="sfoot">
    <div class="seg" role="group" aria-label="Tema">
@@ -50,8 +52,8 @@
     <button data-t="auto" title="Ikuti sistem" aria-label="Tema otomatis"><svg class="ic"><use href="#i-auto"/></svg></button>
     <button data-t="dark" title="Gelap" aria-label="Tema gelap"><svg class="ic"><use href="#i-moon"/></svg></button>
    </div>
-   <div class="who-row"><span class="dot on"></span>Masuk sebagai <b>&nbsp;Admin</b></div>
-   <button id="lo" class="btn sm" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.reload())" style="display:none"><svg class="ic"><use href="#i-out"/></svg>Keluar</button>
+   <div class="who-row"><span class="dot on"></span>Masuk sebagai <b id="who">&nbsp;Admin</b></div>
+   <button id="lo" class="btn sm" onclick="fetch('/api/logout',{method:'POST'}).then(r=>r.json()).then(j=>location.href=j.redirect||'/admin')" style="display:none"><svg class="ic"><use href="#i-out"/></svg>Keluar</button>
   </div>
  </aside>
  <div class="scrim" id="scrim"></div>
@@ -59,17 +61,25 @@
   <div class="top"><button class="btn sm" id="menu" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>CCTV Kelas</div>
   <main class="main" id="top">
    <div class="hello">
-    <div><h1>Monitoring Perhatian Siswa</h1>
-    <div class="right"><span id="st" class="chip off">Status: –</span></div>
+    <div><h1>Monitoring Perhatian Siswa</h1><p class="sub">Pantau orientasi siswa ke depan kelas secara real-time</p></div>
+    <div class="right"><span id="st" class="chip off">Status: –</span><button class="btn sm" id="fs" title="Tampilkan kamera & keterangan layar penuh"><svg class="ic"><use href="#i-full"/></svg>Layar penuh</button></div>
    </div>
 
-   <div class="bento">
-    <div class="stage c8"><img id="v" alt=""><div class="idle" id="off"><div><span class="logo"><svg class="ic"><use href="#i-cam"/></svg></span>Kamera tidak aktif</div></div></div>
-    <div class="card hero c4"><div class="card-h"><h2>Fokus Papan Tulis</h2><span class="meta">sesi ini</span></div>
-     <div class="hero-body"><span class="st-ic warn"><svg class="ic"><use href="#i-board"/></svg></span>
-      <div class="cap">DURASI FOKUS </div><div class="bignum" id="front">–</div>
-      <p class="last" id="frontsub">Menit dengan ≥ 50% siswa menghadap papan tulis</p></div></div>
+   <section class="monitor" id="monitor">
+    <div class="stage"><img id="v" alt=""><div class="idle" id="off"><div><span class="logo"><svg class="ic"><use href="#i-cam"/></svg></span>Kamera tidak aktif</div></div><span class="live" id="live">LIVE</span></div>
+    <div class="side-info">
+     <div class="card hero"><div class="card-h"><h2>Fokus ke Depan</h2><span class="meta">sesi ini</span></div>
+      <div class="hero-body"><span class="st-ic ok"><svg class="ic"><use href="#i-users"/></svg></span>
+       <div class="cap">DURASI FOKUS KE DEPAN</div><div class="bignum" id="front">–</div>
+       <p class="last" id="frontsub">Menit dengan ≥ 50% siswa menghadap ke depan</p></div></div>
+     <div class="card legend"><div class="card-h"><h2>Keterangan</h2><span class="meta" id="lgtot">0 siswa</span></div>
+      <ul id="legend"></ul></div>
+    </div>
+   </section>
 
+   <div class="divider"><span>Panel admin</span></div>
+
+   <div class="bento">
     <div class="card c12" id="kontrol"><div class="card-h"><h2>Kontrol pemrosesan</h2></div>
      <div class="ctrl-group"><span class="lb">Pemrosesan</span>
       <button class="btn pri" onclick="ctl('start')"><svg class="ic"><use href="#i-play"/></svg>Mulai</button>
@@ -95,8 +105,14 @@
 const N={depan:'Menghadap Depan',belakang:'Menghadap Belakang',kanan:'Menghadap Kanan',kiri:'Menghadap Kiri',menunduk:'Menunduk',tidak_diketahui:'Tidak Diketahui'};
 const K=Object.keys(N),$=i=>document.getElementById(i);let chart,started=false;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const BOX={depan:'rgb(80,200,80)',belakang:'rgb(230,60,60)',kanan:'rgb(40,160,230)',kiri:'rgb(230,100,200)',menunduk:'rgb(230,200,40)',tidak_diketahui:'rgb(150,150,150)'};
+function legend(d){const c=d&&d.counts||{};$('legend').innerHTML=K.map(k=>`<li><span class="box" style="border-color:${BOX[k]}"></span><span>${N[k]}</span><b>${c[k]||0}</b></li>`).join('');$('lgtot').textContent=(d&&d.total||0)+' siswa'}
+legend(null);
 const COLS=()=>[css('--acc'),css('--ok'),css('--warn'),css('--bad'),css('--acc2'),css('--mute')];
-async function api(u,o){const r=await fetch(u,o);if(r.status===401){show(false);throw 0}return r.json()}
+let MODE={sso:false};
+async function authMode(){try{MODE=await (await fetch('/api/auth-mode')).json()}catch(e){}const u=MODE.user||{};const nm=u.name||u.username||u.email;if(nm)$('who').textContent=nm}
+function unauth(){if(MODE.sso)location.reload();else show(false)}
+async function api(u,o){const r=await fetch(u,o);if(r.status===401){unauth();throw 0}return r.json()}
 function show(on){$('login').style.display=on?'none':'grid';$('app').style.display=on?'block':'none';$('lo').style.display=on?'':'none'}
 async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('u').value,password:$('pw').value})});
  if(r.ok)init();else $('err').textContent='Login gagal'}
@@ -104,9 +120,9 @@ const ctl=a=>api('/api/admin/control/'+a,{method:'POST'});
 function sourceTypeChanged(){const t=$('stype').value;$('sval').value=t==='webcam'?'0':(t==='mp4'?'videos/classroom.mp4':'rtsp://user:password@alamat-ip:554/stream1');$('sval').placeholder=t==='webcam'?'Indeks webcam: 0 (kamera utama), 1 (kamera lain)':(t==='mp4'?'Path video MP4':'URL RTSP kamera IP');}
 const setSrc=async()=>{const t=$('stype').value;const v=$('sval').value.trim();if(!v){alert('Isi sumber kamera/video terlebih dahulu');return;}const r=await api('/api/admin/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:t,value:v})});alert('Sumber diubah ke '+(t==='webcam'?'Webcam laptop indeks '+v:t.toUpperCase())+'. Klik Mulai jika pemrosesan belum berjalan.');};
 async function up(){const fd=new FormData();fd.append('file',$('f').files[0]);await api('/api/admin/upload',{method:'POST',body:fd});alert('Terupload & dipilih')}
-function upd(d){$('st').textContent='Status: '+d.status+(d.error?' – '+d.error:'')+' | Total: '+d.total;$('st').className='chip '+(d.error?'bad':(d.status==='running'?'ok':'off'));$('off').style.display=d.status==='running'?'none':'grid';
+function upd(d){$('st').textContent='Status: '+d.status+(d.error?' – '+d.error:'')+' | Total: '+d.total;$('st').className='chip '+(d.error?'bad':(d.status==='running'?'ok':'off'));$('off').style.display=d.status==='running'?'none':'grid';$('live').hidden=d.status!=='running';legend(d);
  const run=d.status==='running';$('front').textContent=run?(d.focus_minutes||0)+' Menit':'Belum tersedia';$('front').style.fontSize=run?'':'26px';
- $('frontsub').textContent=run?`dari ${d.session_minutes||0} menit pemantauan · rata-rata ${Number(d.avg_front_per_minute||0).toFixed(1)} siswa menghadap depan`:'Menit dengan ≥ 50% siswa menghadap papan tulis';
+ $('frontsub').textContent=run?`dari ${d.session_minutes||0} menit pemantauan · rata-rata ${Number(d.avg_front_per_minute||0).toFixed(1)} siswa menghadap depan`:'Menit dengan ≥ 50% siswa menghadap ke depan';
  const c=COLS();$('cats').innerHTML=K.map((k,i)=>`<div class="stat"><span class="l"><span class="sw" style="background:${c[i]}"></span>${N[k]}</span><b>${d.counts[k]} siswa</b><span class="l">${d.pct[k]==null?'–':d.pct[k]+'%'}</span></div>`).join('')}
 const ts=s=>new Date(s*1000).toLocaleString('id-ID');
 async function hist(){let q='';if($('d1').value)q+='start='+Date.parse($('d1').value)/1000+'&';if($('d2').value)q+='end='+(Date.parse($('d2').value)/1000+86399);
@@ -118,9 +134,9 @@ function drawChart(m){if(!window.Chart||!m)return;const cols=COLS(),ink=css('--m
  Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.color=ink;
  if(chart)chart.destroy();chart=new Chart($('ch'),{type:'line',data:{labels:m.map(r=>ts(r.minute_ts)),datasets:K.map((k,i)=>({label:N[k],data:m.map(r=>r['pct_'+k]),borderColor:cols[i],backgroundColor:cols[i],borderWidth:k==='depan'?2.5:1.6,pointRadius:0,pointHoverRadius:4,tension:.3}))},
   options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8}},y:{min:0,max:100,grid:{color:grid},border:{display:false}}}}})}
-function conn(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/admin');w.onmessage=e=>upd(JSON.parse(e.data));w.onclose=()=>setTimeout(conn,3000)}
+function conn(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/admin');w.onmessage=e=>upd(JSON.parse(e.data));w.onclose=e=>{if(e.code===4401)return unauth();setTimeout(conn,3000)}}
 async function init(){await api('/api/admin/stats');show(true);if(!started){started=true;$('v').src='/stream/admin';conn();setInterval(hist,60000)}hist()}
-init().catch(()=>show(false));
+authMode().then(()=>init()).catch(()=>{if(!MODE.sso)show(false)});
 
 /* tema terang/gelap/otomatis */
 function setTheme(t){const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}
@@ -128,6 +144,7 @@ function setTheme(t){const r=document.documentElement;if(t==='auto')delete r.dat
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 (()=>{let t='auto';try{t=localStorage.getItem('theme')||'auto'}catch(e){}document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))})();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawChart(window._lastHist));
+$('fs').onclick=()=>{const m=$('monitor');if(document.fullscreenElement)document.exitFullscreen();else if(m.requestFullscreen)m.requestFullscreen()};
 /* sidebar: menu mobile + penanda bagian aktif */
 const side=$('side'),scrim=$('scrim');const tog=o=>{side.classList.toggle('open',o);scrim.classList.toggle('open',o)};
 $('menu').onclick=()=>tog(true);scrim.onclick=()=>tog(false);
