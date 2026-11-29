@@ -1,0 +1,8 @@
+.env
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+data/
+videos/*.mp4
+__pycache__/
+*.pyc
+venv/

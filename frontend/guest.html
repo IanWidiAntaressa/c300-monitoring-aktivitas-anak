@@ -26,22 +26,22 @@
  </div>
 </header>
 <main class="main">
- <div class="hello"><div><h1>CCTV Monitoring Perhatian Siswa</h1></div><span id="gst" class="chip off">Kamera tidak aktif</span></div>
+ <div class="hello"><div><h1>CCTV Monitoring Perhatian Siswa</h1><p class="sub">Tampilan Guest · video bersih tanpa overlay deteksi</p></div><span id="gst" class="chip off">Kamera tidak aktif</span></div>
  <div class="bento">
   <div class="stage c8"><img id="v" src="/stream/public" alt=""><div class="idle" id="off"><div><span class="logo"><svg class="ic"><use href="#i-cam"/></svg></span>Kamera tidak aktif</div></div></div>
-  <div class="card hero c4"><div class="card-h"><h2>Fokus Papan Tulis</h2><span class="meta">sesi ini</span></div>
-   <div class="hero-body"><span class="st-ic warn"><svg class="ic"><use href="#i-board"/></svg></span>
-   <div class="cap">DURASI FOKUS </div><div class="bignum" id="p">Belum tersedia</div>
-   <p class="last" id="psub">Menit dengan ≥ 50% siswa menghadap depan</p></div></div>
+  <div class="card hero c4"><div class="card-h"><h2>Fokus ke Depan</h2><span class="meta">sesi ini</span></div>
+   <div class="hero-body"><span class="st-ic ok"><svg class="ic"><use href="#i-users"/></svg></span>
+   <div class="cap">DURASI FOKUS KE DEPAN</div><div class="bignum" id="p">Belum tersedia</div>
+   <p class="last" id="psub">Menit dengan ≥ 50% siswa menghadap ke depan</p></div></div>
  </div>
 </main>
 <script>
 const off=document.getElementById('off'),p=document.getElementById('p'),gst=document.getElementById('gst');
 function upd(d){off.style.display=d.status==='running'?'none':'grid';
  const ok=d.status==='running';p.textContent=ok?(d.focus_minutes||0)+' Menit':'Belum tersedia';
- document.getElementById('psub').textContent=ok?`dari ${d.session_minutes||0} menit pemantauan · rata-rata ${Number(d.avg_front_per_minute||0).toFixed(1)} siswa menghadap depan`:'Menit dengan ≥ 50% siswa menghadap papan tulis';p.style.fontSize=ok?"":"28px";
+ document.getElementById('psub').textContent=ok?`dari ${d.session_minutes||0} menit pemantauan · rata-rata ${Number(d.avg_front_per_minute||0).toFixed(1)} siswa menghadap depan`:'Menit dengan ≥ 50% siswa menghadap ke depan';p.style.fontSize=ok?"":"28px";
  gst.textContent=ok?'Kamera aktif':'Kamera tidak aktif';gst.className='chip '+(ok?'ok':'off')}
-function conn(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/public');w.onmessage=e=>upd(JSON.parse(e.data));w.onclose=()=>setTimeout(conn,2000)}conn();
+function conn(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/public');w.onmessage=e=>upd(JSON.parse(e.data));w.onclose=e=>{if(e.code===4401)return location.reload();setTimeout(conn,2000)}}conn();
 function setTheme(t){const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
